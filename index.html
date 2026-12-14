@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>СИСТЕМ — Өдрийн даалгавар</title>
+<meta name="theme-color" content="#05070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#03050c;--panel:rgba(8,18,40,.86);--line:#2aa7ff;--glow:0 0 14px rgba(42,167,255,.6);--txt:#d8ecff;--dim:#7491b6;--ok:#39e6a0;--bad:#ff3b5c;--gold:#ffd166;--pur:#b98cff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#10275a 0%,var(--bg) 55%);color:var(--txt);font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);z-index:20}
+body.pen{background:radial-gradient(ellipse at 50% -10%,#4a0b18 0%,#0a0205 60%)}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.wrap{max-width:900px;margin:0 auto;padding:22px 14px 90px}
+.win{background:var(--panel);border:1px solid var(--line);box-shadow:var(--glow),inset 0 0 30px rgba(42,167,255,.12);padding:18px 20px;margin-bottom:18px;position:relative;clip-path:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px))}
+.win.red{--line:var(--bad);--glow:0 0 16px rgba(255,59,92,.6);background:rgba(40,6,14,.88)}
+.hd{display:flex;justify-content:center;margin:-4px 0 14px}
+.tag{font:700 13px/1 Consolas,monospace;letter-spacing:.25em;color:#fff;border:1px solid var(--line);padding:7px 16px;text-shadow:0 0 8px var(--line);box-shadow:var(--glow);background:rgba(42,167,255,.08)}
+.red .tag{background:rgba(255,59,92,.12)}
+h2{margin:0 0 6px;font-size:17px;color:#bfe3ff;text-align:center;letter-spacing:.05em}
+.dim{color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid rgba(42,167,255,.15);padding:4px 0;font-family:Consolas,monospace}
+.kv b{color:#fff}
+.bar{height:9px;background:#071026;border:1px solid rgba(42,167,255,.4);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1b6fff,#2ad8ff);box-shadow:var(--glow);transition:width .4s}
+.bar.hp i{background:linear-gradient(90deg,#c0183a,#ff5470)}.bar.mp i{background:linear-gradient(90deg,#1b45ff,#5aa0ff)}
+.lbl{display:flex;justify-content:space-between;font:12px Consolas,monospace;color:var(--dim);margin-top:8px}
+.big{font:900 44px/1 "Segoe UI";color:#fff;text-shadow:0 0 18px #2ad8ff,0 0 40px #1b6fff;letter-spacing:.06em}
+.stat{display:flex;align-items:center;justify-content:space-between;font-family:Consolas,monospace;padding:5px 0;border-bottom:1px dashed rgba(42,167,255,.15)}
+.stat b{color:#fff;font-size:16px;margin-left:auto;margin-right:10px}
+.pl{width:24px;height:24px;padding:0;line-height:1;font-size:16px}
+.q{display:grid;grid-template-columns:92px 1fr 92px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid rgba(42,167,255,.18)}
+.q:first-child{border-top:0}
+.q.done{opacity:.55}.q.done .nm:after{content:"  ✔";color:var(--ok)}
+.fig{width:92px;height:92px;background:rgba(42,167,255,.05);border:1px solid rgba(42,167,255,.25);filter:drop-shadow(0 0 3px rgba(42,167,255,.7))}
+.fig polyline,.fig path,.fig circle{fill:none;stroke:#8fdcff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .pr{stroke:#2b4f80;stroke-width:2.6}.fig .tg{stroke:var(--gold)}
+.fig text{fill:var(--gold);font:700 18px Consolas;stroke:none}
+.fig.zoom{width:100%;max-width:260px;height:auto}
+@keyframes a2{0%,48%{opacity:1}50%,100%{opacity:0}}
+@keyframes a3{0%,31%{opacity:1}33.4%,100%{opacity:0}}
+@keyframes pulse{50%{opacity:.6}}
+.nm{font-weight:700;cursor:pointer}
+.cat{font:700 10px Consolas,monospace;letter-spacing:.15em;padding:2px 6px;margin-right:6px;vertical-align:2px}
+.c-НУРУУ{background:#123a6b;color:#8fd0ff}.c-ЭРҮҮ{background:#3b1d5e;color:#d7b0ff}.c-ЗУРШИЛ{background:#173d2c;color:#8ff0c0}.c-ШИЙТГЭЛ{background:#5b1420;color:#ffb0bd}
+.cnt{font:700 18px Consolas,monospace;text-align:right;color:var(--gold);white-space:nowrap}
+.cnt small{display:block;font-size:11px;color:var(--dim);font-weight:400}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+button{background:rgba(42,167,255,.06);color:#bfe3ff;border:1px solid var(--line);padding:5px 11px;cursor:pointer;font:700 12px Consolas,monospace;letter-spacing:.05em}
+button:hover{background:rgba(42,167,255,.2);box-shadow:var(--glow)}
+button.run{border-color:var(--gold);color:var(--gold)}
+.how{display:none;grid-column:1/-1;padding:10px;border:1px dashed rgba(42,167,255,.3);background:rgba(0,0,0,.25);font-size:14px}
+.how.on{display:grid;grid-template-columns:260px 1fr;gap:16px}
+.warn{color:#ffb0bd}
+.ov{position:fixed;inset:0;background:rgba(1,3,10,.88);display:none;place-items:center;z-index:30;padding:16px}
+.ov.on{display:grid}
+.ov .win{max-width:480px;width:100%;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.typ{font:15px/1.7 Consolas,monospace;text-align:left;min-height:60px;white-space:pre-wrap}
+@keyframes pop{from{transform:scaleY(.05);opacity:0}to{transform:none;opacity:1}}
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:10px}
+.cal i{aspect-ratio:1;background:#0b1834;border:1px solid rgba(42,167,255,.18)}
+.cal i.f{background:var(--ok);box-shadow:0 0 6px var(--ok)}.cal i.p{background:#1b6fff}.cal i.x{background:#5b1420}
+.sk{display:flex;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(42,167,255,.15)}
+.sk .ic{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid var(--pur);color:var(--pur);font:700 16px Consolas;box-shadow:0 0 10px rgba(185,140,255,.4)}
+.sk.lock{opacity:.35;filter:grayscale(1)}
+input{background:#071026;color:#fff;border:1px solid var(--line);padding:6px 8px;width:110px;font-family:Consolas}
+table{width:100%;border-collapse:collapse;font:14px Consolas;margin-top:8px}td,th{border-bottom:1px solid rgba(42,167,255,.2);padding:5px;text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.q{grid-template-columns:72px 1fr}.fig{width:72px;height:72px}.cnt{grid-column:2;text-align:left}.how.on{grid-template-columns:1fr}}
+.ph{position:relative;width:120px;height:80px;overflow:hidden;border:1px solid rgba(42,167,255,.45);box-shadow:var(--glow);background:#000}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) contrast(1.05)}
+.ph img+img{animation:a2 3.2s infinite}
+.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,167,255,.12),transparent 40%,rgba(5,7,15,.35))}
+.ic{width:120px;height:80px;display:grid;place-items:center;font-size:34px;border:1px solid rgba(42,167,255,.3);background:rgba(42,167,255,.05)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.duo img{width:100%;border:1px solid rgba(42,167,255,.4)}.duo span{font:11px Consolas;color:var(--dim)}
+.c-БҮСЭЛХИЙ{background:#4a3410;color:#ffd58a}
+.pain{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.pain button{width:34px;padding:6px 0}.pain button.sel{background:var(--line);color:#000}
+.q{grid-template-columns:120px 1fr 92px}
+.how.on{grid-template-columns:1fr 1fr}
+@media(max-width:640px){.q{grid-template-columns:96px 1fr}.ph,.ic{width:96px;height:68px}.how.on{grid-template-columns:1fr}.wrap{padding:12px 8px 80px}.win{padding:14px 12px}.big{font-size:36px}button{padding:8px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="win" id="status">
+  <div class="hd"><div class="tag">STATUS</div></div>
+  <div class="grid2">
+    <div>
+      <div class="kv"><span>НЭР</span><b id="pname" style="cursor:pointer" title="Солих бол дар"></b></div>
+      <div class="kv"><span>АЖИЛ</span><b id="job"></b></div>
+      <div class="kv"><span>ЦОЛ</span><b id="ttl"></b></div>
+      <div class="kv"><span>STREAK</span><b id="stk"></b></div>
+    </div>
+    <div style="text-align:center">
+      <div class="dim mono" style="font-size:12px;letter-spacing:.2em">LEVEL</div>
+      <div class="big" id="lv">1</div>
+      <div class="mono" id="rk" style="color:var(--gold);letter-spacing:.2em;margin-top:4px"></div>
+    </div>
+  </div>
+  <div class="lbl"><span>HP · өнөөдрийн даалгавар</span><span id="hpt"></span></div><div class="bar hp"><i id="hp"></i></div>
+  <div class="lbl"><span>EXP</span><span id="xpt"></span></div><div class="bar"><i id="xpb"></i></div>
+  <div class="grid2" style="margin-top:14px" id="stats"></div>
+  <div class="lbl"><span>Сүүлийн 28 өдөр</span><span id="pts"></span></div>
+  <div class="cal" id="cal"></div>
+</div>
+
+<div class="win" id="qwin">
+  <div class="hd"><div class="tag" id="qtag">ӨДРИЙН ДААЛГАВАР</div></div>
+  <h2 id="qtitle">Бөгтөр засах ба эрүүний шугам: бэлтгэл</h2>
+  <div class="dim mono" style="text-align:center;font-size:12px" id="qsub"></div>
+  <div class="mono" style="text-align:center;margin-top:12px;font-size:13px">БҮСЭЛХИЙН ӨВДӨЛТ ӨНӨӨДӨР (0 = үгүй · 10 = тэвчихийн аргагүй)</div>
+  <div class="pain" id="pain"></div>
+  <div id="painmsg" class="mono" style="text-align:center;font-size:13px"></div>
+  <div id="quests" style="margin-top:10px"></div>
+  <div class="mono warn" style="text-align:center;margin-top:10px;font-size:13px">АНХААР: Даалгаврыг биелүүлээгүй бол шийтгэл ногдоно.</div>
+</div>
+
+<div class="win">
+  <div class="hd"><div class="tag">SKILLS</div></div>
+  <div id="skills"></div>
+</div>
+
+<div class="win">
+  <div class="hd"><div class="tag">ХЭМЖИЛТ · ДОЛОО ХОНОГ БҮР</div></div>
+  <p class="dim" style="font-size:14px;margin-top:0">Хананы тест: өсгий, бөгс, нуруугаа ханад наан энгийн зогс (толгойг хүчээр бүү түлх). Дагзнаас хана хүртэлх зайг см-ээр хэмжиж, хажуугаас зураг ав. 0–2 см бол хэвийн. Зай багасвал ахиц.</p>
+  <div class="row"><input id="mcm" type="number" step="0.5" placeholder="см"><button onclick="addMeasure()">ХАДГАЛАХ</button></div>
+  <table id="mtab"></table>
+</div>
+
+<div class="win">
+  <div class="hd"><div class="tag">ҮНЭН МЭДЭЭЛЭЛ</div></div>
+  <p><b>"Бөөр хавиар" өвдөх — эхлээд ялга:</b></p>
+  <p>• <b>Булчингийн (ихэнх тохиолдол):</b> удаан суухад, бөхийхөд ихэсдэг; хөдөлж, алхахаар багасдаг; хуруугаар дарахад өвддөг. Доорх БҮСЭЛХИЙ дасгалууд үүнд зориулагдсан.</p>
+  <p class="warn">• <b>Бөөрний байж болзошгүй — дасгал хийхээсээ өмнө эмчид үзүүл:</b> халуурах, жихүүдэс хүрэх; шээхэд хорсох, ойр ойрхон шээх, шээс улаан/бараан; хөдөлгөөнөөс үл хамааран тасралтгүй эсвэл хэвлий, цавь руу хатгах өвдөлт; дотор муухайрах. Мөн хөл мэдээ алдах, хөл рүү өвдөлт цацрах, шээс/өтгөн барих чадвар алдагдах бол яаралтай.</p>
+  <p>• Өвдөлт 6+ гэж тэмдэглэвэл Систем <b>СЭРГЭЭХ ГОРИМ</b>-д шилжиж, хүнд дасгалуудыг хасна. 2 долоо хоногоос дээш үргэлжилбэл эмч эсвэл физик эмчилгээний мэргэжилтэнд үзүүл.</p>
+  <p><b>Бөгтөр (толгой урагш, мөр бөхийх):</b> ихэвчлэн булчингийн тэнцвэргүй байдлаас үүсдэг. Цээжний урд булчинг сунгаж, нурууны дээд хэсэг болон хүзүүний гүн булчинг хүчжүүлэх нь батлагдсан арга. 4–8 долоо хоногт мэдрэгдэж эхэлнэ.</p>
+  <p><b>V-line:</b> нүүрний дасгалаар эрүүний яс нарийсдаггүй. Бодит нөлөөтэй гурван зүйл: (1) толгой урагш гарахаар давхар эрүү гарч харагддаг тул байрлал засах; (2) биеийн өөхний хувийг ерөнхийд нь бууруулах; (3) давс бага, ус хангалттай, 7+ цаг нойр — нүүрний хаван буурна.</p>
+  <p><b>Ширээ:</b> дэлгэцийн дээд ирмэг нүдний түвшинд, тохой 90°, хөл шалан дээр. Энэ хуудас нээлттэй үед 50 минут тутам яаралтай даалгавар ирнэ.</p>
+  <p class="warn">Хүзүү, нуруу хурц өвдөх, мэдээ алдах, гар руу өвдөлт цацрах бол дасгалаа зогсоож эмчид үзүүл. Нуруу хатуу, засрахгүй бөгтөр байвал эмчийн хяналтад хий.</p>
+</div>
+
+<div class="win">
+  <div class="hd"><div class="tag">INVENTORY · ӨГӨГДӨЛ</div></div>
+  <div class="row">
+    <button onclick="exportData()">НӨӨЦ ТАТАХ</button>
+    <button onclick="imp.click()">НӨӨЦ СЭРГЭЭХ</button><input id="imp" type="file" accept=".json" style="display:none" onchange="importData(this)">
+    <button onclick="'Notification'in window&&Notification.requestPermission()">МЭДЭГДЭЛ ЗӨВШӨӨРӨХ</button>
+  </div>
+  <div class="dim" style="font-size:12px;margin-top:8px;text-align:center">Ахиц энэ браузерт хадгалагдана. Сард нэг удаа нөөцөө татаж аваарай.</div>
+</div>
+</div>
+
+<div class="ov" id="ov"><div class="win" id="ovwin"><div class="hd"><div class="tag" id="ovtag"></div></div><div id="ovbody"></div><div class="row" style="margin-top:16px" id="ovbtn"></div></div></div>
+
+<script>
+/* ---------- ДААЛГАВРУУД (фото: free-exercise-db, public domain) ---------- */
+// t: rep | hold(сек) | rh(давталт×барих) | chk | cnt ; img: зурагтай ; hard: сэргээх горимд хасагдана
+const Q=[
+ {id:'neckiso',img:1,cat:'НУРУУ',nm:'Эрүү татах + дагзаар түлхэх',t:'rh',b:10,s:2,c:20,hold:5,xp:10,
+  how:'Шулуун суу. Эрүүгээ доош биш шууд АРАГШАА түлж "давхар эрүү" гарга. Дараа нь хоёр гараа дагзандаа тавиад толгойгоо гар руу арагш 30–50% хүчээр 5с түлх — толгой хөдлөхгүй. Зураг дээр гарын байрлалыг харуулав.',bad:'Толгойгоо доош бөхийлгөх, бүх хүчээр түлхэх.'},
+ {id:'chest',img:1,cat:'НУРУУ',nm:'Сандал дээр цээж нээх',t:'hold',b:40,s:5,c:60,xp:10,
+  how:'Сандлын ирмэг дээр суугаад хоёр гараараа ард талын түшлэгээс барь. Гараа шулуун байлгаж цээжээ урагш, дээш түлхэж мөрийг арагш нээ. Ширээн дээрээ шууд хийж болно.',bad:'Бүсэлхийгээр нумрах, мөрөө өргөх.'},
+ {id:'thor',img:1,cat:'НУРУУ',nm:'Сандал дээр цээжний нуруу эргүүлэх',t:'rep',b:6,s:1,c:10,xp:10,
+  how:'Хөл шалан дээр, нуруу шулуун. Гараа дагзандаа хавсарч тохойгоо хажуу тийш дэлгэ. Ташаагаа хөдөлгөлгүй цээжээрээ баруун, зүүн тийш аажим эргэ. Баруун+зүүн = 1 давталт.',bad:'Ташаагаараа эргэх, савлах.'},
+ {id:'ytw',img:1,hard:1,cat:'НУРУУ',nm:'Хэвтээгээр гар өргөх (Y-T-W)',t:'rep',b:6,s:1,c:12,xp:10,
+  how:'Гэдсээрээ шалан дээр (эсвэл орны ирмэг дээр) хэвт. Жин хэрэггүй. Эрхий хуруу дээш. Гараа Y → T → W хэлбэрээр өргөж, далавчаа нурууны төв рүү шахаж 2с барь. Y+T+W = 1 давталт.',bad:'Мөрөө чих рүү хавчих, хүзүүгээ дээш өргөх.'},
+ {id:'neck',img:1,hard:1,cat:'ЭРҮҮ',nm:'Хэвтээ эрүү татаж толгой өргөх',t:'rh',b:6,s:1,c:15,hold:5,xp:10,
+  how:'Дээш харж хэвт (зураг дээрх шиг жин хэрэггүй). Эхлээд эрүүгээ тат, дараа нь толгойгоо 2–3 см өргөж 5с барь. Хүзүүний урд гүн булчинг хүчжүүлж толгой урагш гарахаас сэргийлнэ — давхар эрүүний гол шалтгаан.',bad:'Эрүүгээ татахгүйгээр толгой өргөх.'},
+ {id:'cat',img:1,cat:'НУРУУ',nm:'Муур-үнээ',t:'rep',b:10,s:0,c:10,xp:10,
+  how:'Дөрвөн мөчөөрөө. Амьсгал авахдаа хэвлийгээ доош, харц урагш. Гаргахдаа нуруугаа дээш бөгтийлгөж эрүүгээ цээж рүү. Удаан, өвдөлтгүй хүрээнд.',bad:'Хурдан савлах, өвдтөл нугалах.'},
+ {id:'pbridge',img:1,cat:'БҮСЭЛХИЙ',nm:'Аарцаг эргүүлэх → гүүр',t:'rep',b:8,s:2,c:16,xp:10,
+  how:'Дээш харж хэвтээд өвдгөө нугал. Эхлээд хэвлийгээ чангалж бүсэлхийгээ шалан дээр наа (аарцаг эргэнэ). Дараа нь бөгсөө шахаж нурууг доороос нь нэг нэгээр өргө. 2с барь, аажим буулга.',bad:'Бүсэлхийгээр хэт нумрах, өвдөлттэй өндөрт гарах.'},
+ {id:'knees',img:1,cat:'БҮСЭЛХИЙ',nm:'Өвдгөө цээж рүү тэврэх',t:'hold',b:40,s:5,c:60,xp:10,
+  how:'Дээш харж хэвтээд хоёр өвдгөө цээж рүүгээ зөөлөн татаж тэвэр. Бүсэлхий шалан дээр сунана. Удаан амьсгал. Өвдөлт ихтэй үед нэг нэг өвдгөөр хий.',bad:'Хүчээр татах, толгой өргөх.'},
+ {id:'hipflex',img:1,cat:'БҮСЭЛХИЙ',nm:'Өвдөг сөхрөн ташааны урд сунгалт',t:'hold',b:60,s:10,c:90,xp:10,
+  how:'Нэг өвдгөө шалан дээр (доор нь алчуур), нөгөө хөл урд 90°. Бөгсөө шахаж аарцгаа урагш зөөлөн түлх — хойд хөлийн ташааны урд сунана. Удаан суухад богиносч бүсэлхийг татдаг булчин. Тал бүр 30с.',bad:'Бүсэлхийгээр арагш нумрах.'},
+ {id:'deadbug',img:1,cat:'БҮСЭЛХИЙ',nm:'Үхсэн цох (Dead bug)',t:'rep',b:6,s:1,c:12,xp:10,
+  how:'Дээш харж хэвт, гараа тааз руу, ташаа, өвдөг 90°. Бүсэлхийгээ шалан дээр наасан чигээр эсрэг гар, хөлөө аажим сунгаад буц. Баруун+зүүн = 1. Нурууг хамгаалах гүн хэвлийн булчин.',bad:'Бүсэлхий шалнаас өндийх.'},
+ {id:'side',img:1,hard:1,cat:'БҮСЭЛХИЙ',nm:'Хажуугийн банз (өвдгөн дээр)',t:'hold',b:30,s:5,c:60,xp:10,
+  how:'Хажуулдан хэвтэж тохойгоо мөрний доор тавь. Эхлэгчид өвдгөө нугалан өвдгөн дээрээ, дараа нь хөлөө шулуун. Ташаагаа өргөж биеэ шулуун барь. Нийт хугацааг 2 талд хуваа.',bad:'Ташаа унжих, мөр чих рүү.'},
+ {id:'plank',img:1,hard:1,cat:'НУРУУ',nm:'Банз',t:'hold',b:30,s:5,c:90,xp:10,
+  how:'Шуу, хөлийн хуруун дээр. Толгойноос өсгий хүртэл шулуун. Гэдэс, бөгсөө чангал. Бүсэлхий өвдвөл өвдгөн дээрээ хий.',bad:'Аарцаг унжих — бүсэлхийг ачаална.'},
+ {id:'child',img:1,cat:'БҮСЭЛХИЙ',nm:'Хүүхдийн байрлал (сулрах)',t:'hold',b:45,s:5,c:90,xp:10,
+  how:'Өвдөг сөхөрч бөгсөө өсгий рүү суулгаад гараа урагш сунга, духаа шалан дээр. Удаан гүнзгий амьсгал — бүсэлхий, нурууг тайвшруулна. Өдрийн дасгалаа үүгээр дуусга.',bad:''},
+ {id:'tongue',ic:'👅',cat:'ЭРҮҮ',nm:'Зуршил: хэл тагнайд, уруул анилттай',t:'chk',xp:5,
+  how:'Хэлээ бүхэлд нь тагнайд наа, шүд бага зэрэг зайтай, уруул анилттай, хамраар амьсгал. Эрүүний ясыг өөрчилнө гэдэг батлагдаагүй, харин толгойн зөв байрлалд тусална.',bad:'Шүдээ хавирах.'},
+ {id:'walk',ic:'🚶',cat:'ЗУРШИЛ',nm:'Алхалт',t:'chk',u:'алхам',xp:5,
+  how:'Нүүрний өөх биеийн нийт өөхтэй хамт л буурдаг. Алхалт бүсэлхийн өвдөлтөд ч хамгийн аюулгүй дасгал. Үдийн цайны дараа 15 минут.',bad:''},
+ {id:'water',ic:'💧',cat:'ЗУРШИЛ',nm:'Ус 1.5–2 л · давс бага · нойр 7+ цаг',t:'chk',xp:5,
+  how:'Давсархаг хоол нүүрийг хавагнуулна. Ус бөөрөнд ч чухал. Ширээн дээрээ лонхтой ус тавь.',bad:''},
+ {id:'micro',ic:'⏰',cat:'ЗУРШИЛ',nm:'Яаралтай даалгавар (цаг тутам бос)',t:'cnt',b:4,s:0,c:4,xp:5,
+  how:'45–50 минут тутам: бос → 5 удаа эрүү тат → мөрөө эргүүл → 30с алх. Удаан суух нь бүсэлхийн өвдөлтийн гол шалтгаан. Хуудас нээлттэй бол Систем дуудна.',bad:''},
+ {id:'penside',img:'side',hard:1,cat:'ШИЙТГЭЛ',nm:'Шийтгэл: нэмэлт хажуугийн банз',t:'hold',b:40,s:0,c:40,xp:20,pen:1,
+  how:'Хажуугийн банзыг 2 талд 20 секундээр нэмж хий.',bad:''}
+];
+const thumb=q=>q.img?`<div class="ph"><img src="img/${q.img===1?q.id:q.img}_0.jpg" alt="" loading="lazy"><img src="img/${q.img===1?q.id:q.img}_1.jpg" alt="" loading="lazy"></div>`:`<div class="ic">${q.ic}</div>`;
+const zoom=q=>q.img?`<div class="duo"><div><img src="img/${q.img===1?q.id:q.img}_0.jpg" alt=""><span>① эхлэл</span></div><div><img src="img/${q.img===1?q.id:q.img}_1.jpg" alt=""><span>② төгсгөл</span></div></div>`:'';
+const RANKS=[[1,'E','Сэрсэн тоглогч','Ширээний дайчин'],[5,'D','Нуруу тэгшлэгч','Ширээний дайчин'],[10,'C','Бөгтөр анчин','Байрлалын анчин'],[20,'B','Төмөр нуруу','Байрлалын анчин'],[35,'A','Хүзүүний эзэн','Тэнцвэрийн мастер'],[60,'S','Байрлалын хаан','Тэнцвэрийн мастер']];
+const SKILLS=[[3,'Ⅰ','Анзаарах нүд','Пассив · Бөгтийж суухаа өөрөө анзаардаг болно.'],[7,'Ⅱ','Төмөр хүзүү','Пассив · Толгой урагш гарах нь багасна. Хүзүүний ядаргаа -20%.'],[14,'Ⅲ','Нээлттэй цээж','Пассив · Мөр арагшаа байрлана. Амьсгал гүнзгийрнэ.'],[30,'Ⅳ','Хаан нуруу','Пассив · Зогсолт, суулт өөрөө зөв болно. Хүмүүс анзаарна.'],[60,'Ⅴ','Тэнцвэрийн эзэн','Пассив · Зуршил бүрэн суурьшлаа.'],[100,'Ⅵ','Хувиралт','Идэвхтэй · 100 өдрийн өмнөх зурагтайгаа харьцуул.']];
+const STATS=['ХҮЧ','УЯН ХАТАН','ТЭСВЭР','БАЙРЛАЛ','ТӨВЛӨРӨЛ'];
+const LOOT=['Дэлгэцээ нүдний түвшинд өргө.','Утсаа нүдний түвшинд барь — "текст хүзүү" сэргийлнэ.','Суудлынхаа гүнд бөгсөө наа.','Оройн хоолоо унтахаас 3 цагийн өмнө.','Өнөөдөр шатаар өгсөж үз.','Хажуу талаасаа зураг авч хадгал.','Цүнхээ нэг мөрөн дээр бүү үүр.'];
+
+/* ---------- ТӨЛӨВ ---------- */
+const KEY='posture_quest_v2';
+const LS=(()=>{try{localStorage.setItem('_t','1');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=v}}})();
+let S=JSON.parse(LS.getItem(KEY)||'null')||{name:'Тоглогч',days:{},meas:[],alloc:{},seenLv:1,start:null,best:0};
+const dk=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
+const TODAY=dk(new Date()),YEST=dk(Date.now()-864e5);
+if(!S.start)S.start=TODAY;
+const save=()=>LS.setItem(KEY,JSON.stringify(S));
+const isFull=d=>{const v=S.days[d];return !!v&&QL(v).every(q=>(v.r[q.id]||0)>=v.tg[q.id])};
+const QL=v=>Q.filter(q=>(!q.pen||v.pen)&&!(q.hard&&(v.pain||0)>=6));
+const missedYest=()=>S.start<=YEST&&!isFull(YEST);
+function lvl(x){let L=1,need=100;while(x>=need){x-=need;L++;need=100+20*(L-1)}return{L,cur:x,need}}
+function totalXp0(){let t=0;for(const v of Object.values(S.days))Q.forEach(q=>{if(v.tg[q.id]!=null&&(v.r[q.id]||0)>=v.tg[q.id])t+=q.xp});return t}
+function totalXp(){let t=0;for(const[d,v]of Object.entries(S.days)){QL(v).forEach(q=>{if((v.r[q.id]||0)>=v.tg[q.id])t+=q.xp});if(isFull(d))t+=30}return t}
+function streak(){let n=0,t=Date.now();if(!isFull(TODAY))t-=864e5;while(isFull(dk(t))){n++;t-=864e5}return n}
+const rank=L=>RANKS.filter(r=>L>=r[0]).pop();
+const target=(q,L)=>q.t==='chk'?1:q.c?Math.min(q.c,q.b+Math.floor((L-1)/3)*q.s):q.b;
+function day(){const L0=lvl(totalXp0()).L;if(S.days[TODAY])Q.forEach(q=>{if(S.days[TODAY].tg[q.id]==null)S.days[TODAY].tg[q.id]=target(q,L0)});if(!S.days[TODAY]){const L=lvl(totalXp()).L,pen=missedYest();const tg={};Q.forEach(q=>{tg[q.id]=target(q,L)+0});S.days[TODAY]={r:{},tg,pen,pain:0,lab:{walk:Math.min(10000,6000+Math.floor((L-1)/3)*500)}};save()}return S.days[TODAY]}
+
+/* ---------- ДҮРСЛЭЛ ---------- */
+const unitTxt=(q,v)=>q.t==='hold'?'сек':q.t==='rh'?`удаа × ${q.hold}с`:q.t==='cnt'?'удаа':q.t==='chk'?(q.u?`${v.lab.walk} ${q.u}`:'өдөр'):'удаа';
+function render(){
+ const v=day(),xp=totalXp(),{L,cur,need}=lvl(xp),r=rank(L),sk=streak();S.best=Math.max(S.best||0,sk);
+ document.body.classList.toggle('pen',v.pen&&!isFull(TODAY));
+ pname.textContent=S.name;job.textContent=r[3];ttl.textContent=r[2];stk.textContent=sk+' өдөр (дээд '+S.best+')';
+ lv.textContent=L;rk.textContent=r[1]+'-RANK';
+ const ql=QL(v),dn=ql.filter(q=>(v.r[q.id]||0)>=v.tg[q.id]).length;
+ hp.style.width=dn/ql.length*100+'%';hpt.textContent=dn+' / '+ql.length;
+ xpb.style.width=cur/need*100+'%';xpt.textContent=cur+' / '+need+'  (нийт '+xp+')';
+ const free=3*(L-1)-Object.values(S.alloc).reduce((a,b)=>a+b,0),full=Object.keys(S.days).filter(isFull).length;
+ stats.innerHTML=STATS.map(s=>`<div class="stat"><span>${s}</span><b>${10+(S.alloc[s]||0)+(s==='БАЙРЛАЛ'?Math.floor(full/5):0)}</b>${free>0?`<button class="pl" onclick="alloc('${s}')">+</button>`:''}</div>`).join('')+`<div class="stat"><span>ЧӨЛӨӨТ ОНОО</span><b style="color:var(--gold)">${free}</b></div>`;
+ pts.textContent='■ бүрэн  ■ хагас  ■ алгассан';
+ let c='';for(let i=27;i>=0;i--){const d=dk(Date.now()-i*864e5),x=S.days[d];c+=`<i class="${isFull(d)?'f':x&&Object.keys(x.r).length?'p':d>=S.start&&d<TODAY?'x':''}" title="${d}"></i>`}cal.innerHTML=c;
+ qtag.textContent=v.pen?'ӨДРИЙН ДААЛГАВАР + ШИЙТГЭЛ':'ӨДРИЙН ДААЛГАВАР';qwin.classList.toggle('red',v.pen&&!isFull(TODAY));
+ qsub.textContent=TODAY+' · ≈20 мин · Бүрэн биелүүлбэл +30 EXP';
+ pain.innerHTML=[...Array(11).keys()].map(i=>`<button class="${(v.pain||0)===i&&v.painSet?'sel':''}" onclick="setPain(${i})">${i}</button>`).join('');
+ painmsg.innerHTML=(v.pain||0)>=6?'<span class="warn">СЭРГЭЭХ ГОРИМ: хүнд дасгалуудыг хаслаа. Зөөлөн сунгалт, алхалт л хий. Бөөрний шинж (халуурах, шээс өөрчлөгдөх) байвал эмчид!</span>':(v.pain||0)>=3?'<span style="color:var(--gold)">Өвдөлтгүй хүрээнд, аажим хий. Өвдөлт ихэсвэл тухайн дасгалыг зогсоо.</span>':'';
+ quests.innerHTML=ql.map(q=>{const n=v.r[q.id]||0,t=v.tg[q.id],ok=n>=t;
+  const b=q.t==='rep'?`<button onclick="inc('${q.id}',1)">+1</button><button onclick="inc('${q.id}',5)">+5</button>`:q.t==='rh'?`<button id="b_${q.id}" onclick="auto('${q.id}')">▶ АВТО (${q.hold}с барих)</button><button onclick="inc('${q.id}',1)">+1</button>`:q.t==='hold'?`<button id="b_${q.id}" onclick="auto('${q.id}')">▶ ТАЙМЕР</button>`:q.t==='cnt'?`<button onclick="inc('${q.id}',1)">+1</button>`:'';
+  return `<div class="q ${ok?'done':''}" id="q_${q.id}">${thumb(q)}
+  <div><span class="cat c-${q.cat}">${q.cat}</span><span class="nm" onclick="this.closest('.q').nextElementSibling.classList.toggle('on')">${q.nm} ▾</span>
+   <div class="bar" style="height:5px"><i id="pb_${q.id}" style="width:${Math.min(100,n/t*100)}%"></i></div>
+   <div class="btns">${b}${ok?`<button onclick="reset('${q.id}')">↺</button>`:`<button onclick="inc('${q.id}',${t})">ДУУСГАХ</button>`}</div></div>
+  <div class="cnt" id="c_${q.id}">[ ${q.t==='chk'?(ok?'✔':' '):n+' / '+t} ]<small>${unitTxt(q,v)}</small></div></div>
+  <div class="how">${zoom(q)}<div><p style="margin-top:0">${q.how}</p>${q.bad?`<p class="warn">✗ Алдаа: ${q.bad}</p>`:''}</div></div>`}).join('');
+ skills.innerHTML=SKILLS.map(s=>`<div class="sk ${S.best>=s[0]?'':'lock'}"><div class="ic">${s[1]}</div><div><b>${s[2]}</b> <span class="dim mono" style="font-size:12px">${S.best>=s[0]?'· ИДЭВХЖСЭН':'· '+s[0]+' өдрийн streak-д нээгдэнэ'}</span><div class="dim" style="font-size:13px">${s[3]}</div></div></div>`).join('');
+ mtab.innerHTML=S.meas.length?'<tr><th>Огноо</th><th>Дагз–хана</th><th>Өөрчлөлт</th></tr>'+S.meas.map((m,i)=>`<tr><td>${m.d}</td><td>${m.v} см</td><td>${i?(m.v-S.meas[0].v).toFixed(1)+' см':'эхлэл'}</td></tr>`).join(''):'<tr><td class="dim">Хэмжилт алга. Эхний хэмжилтээ өнөөдөр хий.</td></tr>';
+ if(L>S.seenLv){const up=L-S.seenLv;S.seenLv=L;pop('LEVEL UP',`<div class="big">LEVEL ${L}</div><p class="mono">Чөлөөт оноо +${3*up}<br>Цол: ${r[2]} (${r[1]}-RANK)<br>Дасгалын ачаалал маргаашнаас нэмэгдэнэ.</p>`);chime([880,1175,1568])}
+ for(const s of SKILLS)if(S.best>=s[0]&&!(S.sk||[]).includes(s[0])){S.sk=[...(S.sk||[]),s[0]];pop('ШИНЭ СКИЛЛ',`<div class="big" style="font-size:30px;color:var(--pur)">${s[2]}</div><p class="mono">${s[3]}</p>`);chime([660,990,1320])}
+ save();
+}
+function inc(id,k){const v=day(),was=isFull(TODAY),t=v.tg[id];v.r[id]=Math.min(t,(v.r[id]||0)+k);const ok=v.r[id]>=t;
+ chime(ok?[784,1046]:[520]);
+ if(!was&&isFull(TODAY)){const extra=v.pen?'<br>Шийтгэлийн бүсээс гарлаа.':'';pop('ДААЛГАВАР БИЕЛЛЭЭ',`<div class="big">CLEAR</div><p class="mono" style="text-align:left">Шагнал:<br>· +30 EXP урамшуулал<br>· HP бүрэн сэргэлээ<br>· Streak: ${streak()} өдөр${extra}<br><br><span style="color:var(--gold)">Олз · Зөвлөгөө:</span> ${LOOT[Math.floor(Math.random()*LOOT.length)]}</p>`);chime([660,880,1320])}
+ if(ok&&RUN&&RUN.id===id)stopRun();render()}
+function setPain(i){const v=day();v.pain=i;v.painSet=1;chime([500+i*40]);render()}
+function reset(id){day().r[id]=0;render()}
+function alloc(s){S.alloc[s]=(S.alloc[s]||0)+1;chime([700]);render()}
+
+/* ---------- ТАЙМЕР ---------- */
+let RUN=null;
+function stopRun(){if(!RUN)return;clearInterval(RUN.iv);const b=document.getElementById('b_'+RUN.id);RUN=null;if(b){b.classList.remove('run');render()}}
+function auto(id){if(RUN){const same=RUN.id===id;stopRun();if(same)return}
+ const q=Q.find(x=>x.id===id),v=day();let ph=0;RUN={id};
+ RUN.iv=setInterval(()=>{const n=v.r[id]||0,t=v.tg[id],b=document.getElementById('b_'+id)||{classList:{add(){}}};b.classList.add('run');
+  if(q.t==='hold'){v.r[id]=n+1;b.textContent=`■ ${t-n-1}с үлдлээ`;if(t-n-1<=3&&t-n-1>0)chime([600],.05);upd(id);if(n+1>=t){chime([990,1320]);inc(id,0)}}
+  else{ph++;const cyc=q.hold+2;const p=ph%cyc;if(p===1)chime([500],.05);b.textContent=p>=1&&p<=q.hold?`■ БАРЬ ${q.hold-p+1}с · ${n+1}-р`:'■ СУЛЛА…';
+   if(p===q.hold){chime([880],.08);v.r[id]=n+1;upd(id);if(n+1>=t)inc(id,0)}}
+  save()},1000)}
+function upd(id){const v=day();const n=v.r[id]||0,t=v.tg[id];document.getElementById('pb_'+id).style.width=Math.min(100,n/t*100)+'%';document.getElementById('c_'+id).firstChild.textContent=`[ ${n} / ${t} ]`;
+ const xp=totalXp(),{cur,need}=lvl(xp);document.getElementById('xpb').style.width=cur/need*100+'%'}
+
+/* ---------- ЦОНХ, ДУУ ---------- */
+const QUEUE=[];let open=false;
+function pop(tag,body,btns,red){QUEUE.push({tag,body,btns,red});if(!open)next()}
+function next(){const o=QUEUE.shift();if(!o){ov.classList.remove('on');open=false;return}open=true;
+ ovwin.className='win'+(o.red?' red':'');ovwin.style.animation='none';ovwin.offsetHeight;ovwin.style.animation='';
+ ovbtn.style.visibility='visible';ovtag.textContent=o.tag;ovbody.innerHTML=o.body;ovbtn.innerHTML='';
+ (o.btns||[['OK',null]]).forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f&&f();next()};ovbtn.appendChild(b)});ov.classList.add('on')}
+function typewrite(el,txt,cb){let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%3===0)chime([1400],.015,.04);if(i>=txt.length){clearInterval(iv);cb&&cb()}},28)}
+let AC;function chime(fs,d=.18,vol=.12){try{AC=AC||new AudioContext();fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)})}catch(e){}}
+
+pname.onclick=()=>{const n=prompt('Тоглогчийн нэр:',S.name);if(n){S.name=n.trim().slice(0,20);render()}};
+function addMeasure(){const v=parseFloat(mcm.value);if(isNaN(v))return;S.meas.push({d:TODAY,v});mcm.value='';render()}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='posture-quest-'+TODAY+'.json';a.click()}
+function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{S=JSON.parse(t);save();render()})}
+
+/* яаралтай даалгавар — 50 мин тутам */
+setInterval(()=>{const msg='30 секундын дотор бос. 5 удаа эрүү тат, мөрөө арагш-доош эргүүл, 30 секунд алх.';
+ pop('ЯАРАЛТАЙ ДААЛГАВАР',`<p class="mono" style="text-align:left">${msg}<br><br><span class="dim">Шагнал: "Яаралтай даалгавар" +1</span></p>`,[['БИЕЛҮҮЛЛЭЭ',()=>inc('micro',1)],['ДАРАА',null]],true);chime([740,740,980]);
+ if('Notification'in window&&Notification.permission==='granted')new Notification('[СИСТЕМ] Яаралтай даалгавар',{body:msg})},50*60*1000);
+
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+/* ---------- BOOT ---------- */
+render();
+(function boot(){const v=day();
+ const lines=isFull(TODAY)?`[СИСТЕМ] Тавтай морил, ${S.name}.\n[СИСТЕМ] Өнөөдрийн даалгавар биелсэн.\nМаргааш дахин уулзъя.`
+  :v.pen?`[СИСТЕМ] ${S.name}, өчигдрийн даалгавар биелээгүй.\n[СИСТЕМ] ШИЙТГЭЛИЙН БҮС идэвхжлээ.\n· Нэмэлт даалгавар: хажуугийн банз +40 сек\n· Streak тэглэгдлээ`
+  :`[СИСТЕМ] Тоглогч ${S.name} нэвтэрлээ.\n[СИСТЕМ] Өдрийн даалгавар ирлээ:\n«Бөгтөр засах ба эрүүний шугам: бэлтгэл»\n\nХүлээн авах уу?`;
+ pop(v.pen&&!isFull(TODAY)?'АНХААР':'СИСТЕМ','<div class="typ" id="typ"></div>',[[v.pen?'ХҮЛЭЭН ЗӨВШӨӨРӨХ':isFull(TODAY)?'ХААХ':'ХҮЛЭЭН АВАХ',()=>chime([660,990])]],v.pen&&!isFull(TODAY));
+ ovbtn.style.visibility='hidden';typewrite(document.getElementById('typ'),lines,()=>ovbtn.style.visibility='visible')})();
+</script>
+</body>
+</html>
