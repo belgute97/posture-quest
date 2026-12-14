@@ -86,6 +86,18 @@ table{width:100%;border-collapse:collapse;font:14px Consolas;margin-top:8px}td,t
 .q{grid-template-columns:120px 1fr 92px}
 .how.on{grid-template-columns:1fr 1fr}
 @media(max-width:640px){.q{grid-template-columns:96px 1fr}.ph,.ic{width:96px;height:68px}.how.on{grid-template-columns:1fr}.wrap{padding:12px 8px 80px}.win{padding:14px 12px}.big{font-size:36px}button{padding:8px 12px}}
+button.go{font-size:16px;padding:14px 26px;border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,209,102,.35)}
+#pl{position:fixed;inset:0;z-index:25;background:radial-gradient(ellipse at 50% 0,#10275a,#03050c 70%);display:none;overflow:auto}
+#pl.on{display:block}
+.plw{max-width:560px;margin:0 auto;padding:16px;text-align:center}
+.plimg{position:relative;aspect-ratio:3/2;border:1px solid var(--line);box-shadow:var(--glow);overflow:hidden;background:#000}
+.plimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plimg img+img{animation:a2 3s infinite}
+#pllab{margin-top:12px;font-size:14px;letter-spacing:.3em;color:var(--gold)}
+#pltime{font:900 72px/1 Consolas,monospace;color:#fff;text-shadow:0 0 20px #2ad8ff;margin:6px 0}
+#pl.prep #pltime{color:var(--gold);font-size:52px}
+#plcue{font-size:17px;line-height:1.5;margin:6px 0 14px}
+#pl button{padding:10px 16px;font-size:14px}
 </style>
 </head>
 <body>
@@ -121,7 +133,7 @@ table{width:100%;border-collapse:collapse;font:14px Consolas;margin-top:8px}td,t
   <div class="pain" id="pain"></div>
   <div id="painmsg" class="mono" style="text-align:center;font-size:13px"></div>
   <div id="quests" style="margin-top:10px"></div>
-  <div class="mono warn" style="text-align:center;margin-top:10px;font-size:13px">АНХААР: Даалгаврыг биелүүлээгүй бол шийтгэл ногдоно.</div>
+  <div class="mono warn" style="text-align:center;margin-top:10px;font-size:13px">АНХААР: Даалгаврыг биелүүлээгүй бол шийтгэл ногдоно. Дасгалыг өвдөлтгүй хүрээнд хий.</div>
 </div>
 
 <div class="win">
@@ -159,46 +171,54 @@ table{width:100%;border-collapse:collapse;font:14px Consolas;margin-top:8px}td,t
 </div>
 </div>
 
+<div id="pl"><div class="plw">
+ <div class="row" style="justify-content:space-between"><span class="mono dim" id="plstep"></span><button onclick="endSes()">✕</button></div>
+ <div class="bar" style="margin:8px 0 12px"><i id="plbar"></i></div>
+ <div class="plimg"><img id="pli0"><img id="pli1"></div>
+ <div class="mono" id="pllab"></div>
+ <div id="pltime"></div>
+ <h2 id="plnm"></h2>
+ <p id="plcue"></p>
+ <div class="row"><button onclick="PL.paused=!PL.paused;drawPl()" id="plpause">⏸ ЗОГСООХ</button><button onclick="nextEx(false)">⏭ АЛГАСАХ</button></div>
+ <p class="dim mono" style="font-size:12px" id="plnext"></p>
+</div></div>
 <div class="ov" id="ov"><div class="win" id="ovwin"><div class="hd"><div class="tag" id="ovtag"></div></div><div id="ovbody"></div><div class="row" style="margin-top:16px" id="ovbtn"></div></div></div>
 
 <script>
 /* ---------- ДААЛГАВРУУД (фото: free-exercise-db, public domain) ---------- */
 // t: rep | hold(сек) | rh(давталт×барих) | chk | cnt ; img: зурагтай ; hard: сэргээх горимд хасагдана
+// ses: 10 минутын хөтөчид орно; sec: үргэлжлэх хугацаа; two: хагаст нь тал солино; cyc: [барих,сулрах]
 const Q=[
- {id:'neckiso',img:1,cat:'ЭРҮҮ',nm:'Эрүү татах + дагзаар түлхэх',t:'rh',b:10,s:2,c:20,hold:5,xp:10,
-  how:'Сандал дээрээ шулуун суу. Эрүүгээ доош биш шууд АРАГШАА түлж "давхар эрүү" гарга. Хоёр гараа дагзандаа тавиад толгойгоо гар руу арагш 30–50% хүчээр 5с түлх — толгой хөдлөхгүй. Толгой урагш гарах (давхар эрүүний гол шалтгаан) байдлыг засна.',bad:'Толгойгоо доош бөхийлгөх, бүх хүчээр түлхэх.'},
- {id:'sideneck',img:1,cat:'ЭРҮҮ',nm:'Хүзүүний хажуу сунгалт',t:'hold',b:40,s:5,c:60,xp:10,
-  how:'Суугаа чигээрээ нэг гараа сандлын суудлын ирмэгээс барь (мөр доош). Нөгөө гараараа толгойгоо эсрэг тал руу зөөлөн татаж чих мөр рүү. Тал бүр 20–30с.',bad:'Хүчээр татах, мөрөө өргөх.'},
- {id:'chest',img:1,cat:'НУРУУ',nm:'Сандал дээр цээж нээх',t:'hold',b:40,s:5,c:60,xp:10,
-  how:'Сандлын ирмэгт суугаад хоёр гараараа ард талын түшлэгээс барь. Гараа шулуун байлгаж цээжээ урагш, дээш түлхэж мөрөө арагш нээ. Түшлэггүй бол гараа нуруун дээрээ хавсар.',bad:'Бүсэлхийгээр нумрах, мөрөө өргөх.'},
- {id:'thor',img:1,cat:'НУРУУ',nm:'Сандал дээр цээжний нуруу эргүүлэх',t:'rep',b:6,s:1,c:10,xp:10,
-  how:'Хөл шалан дээр, нуруу шулуун. Гараа дагзандаа хавсарч тохойгоо дэлгэ. Ташаагаа хөдөлгөлгүй цээжээрээ баруун, зүүн тийш аажим эргэ. Баруун+зүүн = 1 давталт.',bad:'Ташаагаараа эргэх, савлах.'},
- {id:'shroll',img:1,cat:'НУРУУ',nm:'Мөр арагш эргүүлж далавч шахах',t:'rh',b:10,s:2,c:16,hold:3,xp:10,
-  how:'Суугаа эсвэл зогсоо чигээрээ мөрөө чих рүү өргөөд → арагш → доош эргүүл. Доод цэгт далавчаа нурууны төв рүү "харандаа хавчих мэт" шахаж 3с барь.',bad:'Мөрөө өргөсөн чигээр барих, бүсэлхий нумрах.'},
- {id:'reach',img:1,cat:'НУРУУ',nm:'W → Y гар өргөлт (хананы сахиусны суугаа хувилбар)',t:'rep',b:8,s:2,c:16,xp:10,
-  how:'Шулуун суу, эрүүгээ бага зэрэг тат. Тохойгоо нугалж гараа мөрний түвшинд W хэлбэрт аваачиж далавчаа шах. Дараа нь гараа дээш Y хэлбэрээр сунга, буцааж W. Хананд нуруугаа наавал илүү үр дүнтэй.',bad:'Хавирга урагш гарч бүсэлхий нумрах.'},
- {id:'pelvic',img:1,cat:'БҮСЭЛХИЙ',nm:'Аарцаг урагш-арагш эргүүлэх',t:'rep',b:10,s:2,c:16,xp:10,
-  how:'Зогсоо эсвэл сандлын ирмэгт суу. Гараа ташаандаа тавь. Аарцгаа арагш эргүүлж бүсэлхийгээ бага зэрэг бөгтийлгө (хэвлийгээ чангал), дараа нь урагш эргүүлж бага зэрэг нумр. Өвдөлтгүй хүрээнд удаан.',bad:'Хэт их далайцтай, хурдан хийх.'},
- {id:'hipflex',img:1,cat:'БҮСЭЛХИЙ',nm:'Зогсоо ташааны урд сунгалт',t:'hold',b:60,s:10,c:90,xp:10,
-  how:'Ширээгээ барьж нэг хөлөө урд, нөгөөг хойш алх. Хойд хөлийн бөгсөө шахаж аарцгаа урагш зөөлөн түлх — хойд хөлийн ташааны урд сунана. Удаан суухад богиносч бүсэлхийг татдаг булчин. Тал бүр 30с.',bad:'Бүсэлхийгээр арагш нумрах.'},
- {id:'sidebend',img:1,cat:'БҮСЭЛХИЙ',nm:'Сандал дээр хажуу тийш суниах',t:'hold',b:40,s:5,c:60,xp:10,
-  how:'Сандал дээр шулуун суу. Нэг гараа толгой дээгүүр сунгаад эсрэг тал руу зөөлөн хазай — хажуу ба бүсэлхийн булчин сунана. Бөгс суудлаас хөндийрөхгүй. Тал бүр 20–30с.',bad:'Урагш бөхийх, өвдтөл хазайх.'},
- {id:'upward',img:1,cat:'БҮСЭЛХИЙ',nm:'Босоод дээш суниах',t:'rep',b:6,s:1,c:10,xp:10,
-  how:'Ширээнээсээ бос. Хуруугаа хавсарч гараа дээш, бүх биеэрээ дээш суниа. Дараа нь гараа ташаандаа тавиад цээжээ бага зэрэг арагш нээ (бүсэлхийд өвдөлт мэдрэгдвэл энэ хэсгийг алгас). 2с барь.',bad:'Толгойгоо арагш хаях.'},
- {id:'sitsquat',img:1,hard:1,cat:'БҮСЭЛХИЙ',nm:'Сандлаас гар хэрэглэхгүй босох',t:'rep',b:8,s:2,c:20,xp:10,
-  how:'Сандлын ирмэгт суу, хөл мөрний өргөнтэй. Гараа урагш сунгаж нуруугаа шулуун байлгаад бөгсөөрөө түлхэж бос, аажим буцаж суу. Удаан суухад унтдаг бөгсний булчинг сэрээж бүсэлхийг хөнгөлнө.',bad:'Өвдөг дотогш орох, нуруу бөгтийх.'},
- {id:'deskplank',img:1,hard:1,cat:'НУРУУ',nm:'Ширээнд тулсан налуу банз',t:'hold',b:30,s:5,c:60,xp:10,
-  how:'Гараа ширээний ирмэг (эсвэл хана) дээр тавиад хөлөө хойш алх. Толгойноос өсгий хүртэл шулуун, хэвлий бөгсөө чангал. Зураг дээр хананд тулж байгаа ижил хэлбэр. Ширээ хөдөлдөггүй эсэхийг шалга.',bad:'Аарцаг унжих, мөрөө чих рүү.'},
- {id:'tongue',ic:'👅',cat:'ЭРҮҮ',nm:'Зуршил: хэл тагнайд, уруул анилттай',t:'chk',xp:5,
-  how:'Хэлээ бүхэлд нь тагнайд наа, шүд бага зэрэг зайтай, уруул анилттай, хамраар амьсгал. Эрүүний ясыг өөрчилнө гэдэг батлагдаагүй, харин толгойн зөв байрлалд тусална.',bad:'Шүдээ хавирах.'},
+ {id:'shroll',img:1,ses:1,cat:'НУРУУ',nm:'Мөр арагш эргүүлэх',sec:40,xp:10,cue:'Мөрөө чих рүү өргө → арагш → доош. Удаан, том тойрог.',
+  how:'Суугаа эсвэл зогсоо чигээрээ мөрөө чих рүү өргөөд арагш, доош эргүүл. Доод цэгт далавчаа нурууны төв рүү шах. Ажилд орохын өмнөх халаалт.',bad:'Хүзүүгээ урагш сунгах.'},
+ {id:'neckiso',img:1,ses:1,cat:'ЭРҮҮ',nm:'Эрүү татаж дагзаар гарт түлхэх',sec:70,cyc:[5,2],xp:10,cue:'Эрүүгээ АРАГШАА тат. Гараа дагзандаа тавиад толгойгоо гар руу 5с түлх.',
+  how:'Шулуун суу. Эрүүгээ доош биш шууд арагшаа татаж "давхар эрүү" гарга. Зураг дээрх шиг хоёр гараа дагзандаа тавиад толгойгоо гар руу 30–50% хүчээр 5с түлх — толгой хөдлөхгүй. Толгой урагш гарах (давхар эрүүний гол шалтгаан) байдлыг засна.',bad:'Толгойгоо доош бөхийлгөх, бүх хүчээр түлхэх.'},
+ {id:'sideneck',img:1,ses:1,two:1,cat:'ЭРҮҮ',nm:'Хүзүүний хажуу сунгалт',sec:50,xp:10,cue:'Гараараа толгойгоо зөөлөн татаж чихээ мөр рүү. Эсрэг мөр доошоо.',
+  how:'Нэг гараараа толгойныхоо эсрэг талаас бариад чихээ мөр рүү зөөлөн тат. Нөгөө мөрөө доош буулга (суудлын ирмэгээс барьж болно).',bad:'Хүчээр татах, мөрөө өргөх.'},
+ {id:'chest',img:1,ses:1,cat:'НУРУУ',nm:'Сандал дээр цээж нээх',sec:45,xp:10,cue:'Араас түшлэгээ бариад цээжээ урагш, дээш түлх. Мөр арагш.',
+  how:'Сандлын ирмэгт суугаад хоёр гараараа ард талын түшлэгээс барь. Гараа шулуун байлгаж цээжээ урагш, дээш түлхэж мөрөө нээ. Бөгтийх байдлын эсрэг хамгийн чухал сунгалт.',bad:'Бүсэлхийгээр нумрах, мөрөө өргөх.'},
+ {id:'thor',img:1,ses:1,cat:'НУРУУ',nm:'Сандал дээр цээжээр эргэх',sec:60,xp:10,cue:'Гар дагзанд, тохой дэлгэ. Ташаагаа хөдөлгөлгүй баруун, зүүн тийш ээлжлэн эргэ.',
+  how:'Хөл шалан дээр, нуруу шулуун. Гараа дагзандаа хавсарч тохойгоо дэлгэ. Ташаагаа хөдөлгөлгүй цээжээрээ баруун, зүүн тийш аажим эргэ.',bad:'Ташаагаараа эргэх, савлах.'},
+ {id:'sidebend',img:1,ses:1,two:1,cat:'БҮСЭЛХИЙ',nm:'Сандал дээр хажуу тийш суниах',sec:50,xp:10,cue:'Нэг гараа толгой дээгүүр сунгаж эсрэг тал руу хазай. Бөгс суудал дээрээ.',
+  how:'Сандал дээр шулуун суу. Нэг гараа толгой дээгүүр сунгаад эсрэг тал руу зөөлөн хазай — хажуу ба бүсэлхийн булчин сунана.',bad:'Урагш бөхийх, өвдтөл хазайх.'},
+ {id:'hipflex',img:1,ses:1,two:1,cat:'БҮСЭЛХИЙ',nm:'Зогсоо ташааны урд сунгалт',sec:60,xp:10,cue:'Ширээгээ барь. Нэг хөл урд, нэг хойно. Хойд хөлийн бөгсөө шахаж аарцгаа урагш.',
+  how:'Ширээгээ барьж нэг хөлөө урд, нөгөөг хойш алх. Урд өвдгөө нугалан бага зэрэг доош суу. Хойд хөлийн бөгсөө шахаж аарцгаа урагш түлх — ташааны урд сунана. Удаан суухад богиносч бүсэлхийг татдаг булчин.',bad:'Бүсэлхийгээр арагш нумрах.'},
+ {id:'sitsquat',img:1,ses:1,hard:1,cat:'БҮСЭЛХИЙ',nm:'Сандлаас гар хэрэглэхгүй босох',sec:50,xp:10,cue:'Гараа урагш сунга. Бөгсөөрөө түлхэж бос, аажим суу. Хэмнэлтэй давт.',
+  how:'Сандлын ирмэгт суу, хөл мөрний өргөнтэй. Гараа урагш сунгаж нуруугаа шулуун байлгаад бос, аажим буцаж суу. Унтсан бөгсний булчинг сэрээж бүсэлхийг хөнгөлнө.',bad:'Өвдөг дотогш орох, нуруу бөгтийх.'},
+ {id:'pelvic',img:1,ses:1,cat:'БҮСЭЛХИЙ',nm:'Аарцаг урагш-арагш эргүүлэх',sec:40,xp:10,cue:'Гар ташаандаа. Аарцгаа арагш эргүүлж хэвлийгээ чангал, дараа нь урагш. Удаан.',
+  how:'Зогсоод гараа ташаандаа тавь. Аарцгаа арагш эргүүлж бүсэлхийгээ бага зэрэг бөгтийлгө (хэвлийгээ чангал), дараа нь урагш эргүүлж бага зэрэг нумр. Өвдөлтгүй хүрээнд.',bad:'Хэт их далайцтай, хурдан хийх.'},
+ {id:'upward',img:1,ses:1,cat:'БҮСЭЛХИЙ',nm:'Дээш суниах',sec:30,xp:10,cue:'Хуруугаа хавсарч гараа дээш. Бүх биеэрээ өндөр болох мэт суниа. Гүнзгий амьсгал.',
+  how:'Хуруугаа хавсарч гараа толгой дээгүүр сунга, бүх биеэрээ дээш суниа. Сессээ үүгээр дуусгана.',bad:'Толгойгоо арагш хаях.'},
+ {id:'tongue',ic:'👅',cat:'ЗУРШИЛ',nm:'Хэл тагнайд, уруул анилттай',t:'chk',xp:5,
+  how:'Хэлээ бүхэлд нь тагнайд наа, шүд бага зэрэг зайтай, уруул анилттай, хамраар амьсгал. Эрүүний ясыг өөрчилнө гэдэг батлагдаагүй, харин толгойн зөв байрлалд тусална.',bad:''},
  {id:'walk',ic:'🚶',cat:'ЗУРШИЛ',nm:'Алхалт',t:'chk',u:'алхам',xp:5,
-  how:'Нүүрний өөх биеийн нийт өөхтэй хамт л буурдаг. Алхалт бүсэлхийн өвдөлтөд ч хамгийн аюулгүй дасгал. Үдийн цайны дараа 15 минут, шат ашигла.',bad:''},
+  how:'Нүүрний өөх биеийн нийт өөхтэй хамт л буурдаг. Алхалт бүсэлхийд ч хамгийн аюулгүй. Үдийн цайны дараа 15 минут.',bad:''},
  {id:'water',ic:'💧',cat:'ЗУРШИЛ',nm:'Ус 1.5–2 л · давс бага · нойр 7+ цаг',t:'chk',xp:5,
-  how:'Давсархаг хоол нүүрийг хавагнуулна. Ус бөөрөнд ч чухал. Ширээн дээрээ лонхтой ус тавь.',bad:''},
- {id:'micro',ic:'⏰',cat:'ЗУРШИЛ',nm:'Яаралтай даалгавар (цаг тутам бос)',t:'cnt',b:4,s:0,c:4,xp:5,
-  how:'45–50 минут тутам: бос → 5 удаа эрүү тат → мөрөө эргүүл → 30с алх. Удаан суух нь бүсэлхийн өвдөлтийн гол шалтгаан. Хуудас нээлттэй бол Систем дуудна.',bad:''},
- {id:'pensq',img:'sitsquat',hard:1,cat:'ШИЙТГЭЛ',nm:'Шийтгэл: нэмэлт сандлаас босох',t:'rep',b:15,s:0,c:15,xp:20,pen:1,
-  how:'Сандлаас гар хэрэглэхгүй босох дасгалыг 15 удаа нэмж хий.',bad:''}
+  how:'Давсархаг хоол нүүрийг хавагнуулна. Ус бөөрөнд ч чухал.',bad:''},
+ {id:'micro',ic:'⏰',cat:'ЗУРШИЛ',nm:'Цаг тутам бос',t:'cnt',b:4,s:0,c:4,xp:5,
+  how:'45–50 минут тутам бос → эрүү тат → мөрөө эргүүл → 30с алх. Хуудас нээлттэй бол Систем дуудна.',bad:''},
+ {id:'pensq',img:'sitsquat',ses:1,hard:1,pen:1,cat:'ШИЙТГЭЛ',nm:'Шийтгэл: нэмэлт сандлаас босох',sec:45,xp:20,cue:'Өчигдрийн шийтгэл. Сандлаас босох — дахин 45 секунд.',
+  how:'Сандлаас гар хэрэглэхгүй босох дасгалыг 45 секунд нэмж хий.',bad:''}
 ];
 const thumb=q=>q.img?`<div class="ph"><img src="img/${q.img===1?q.id:q.img}_0.jpg" alt="" loading="lazy"><img src="img/${q.img===1?q.id:q.img}_1.jpg" alt="" loading="lazy"></div>`:`<div class="ic">${q.ic}</div>`;
 const zoom=q=>q.img?`<div class="duo"><div><img src="img/${q.img===1?q.id:q.img}_0.jpg" alt=""><span>① эхлэл</span></div><div><img src="img/${q.img===1?q.id:q.img}_1.jpg" alt=""><span>② төгсгөл</span></div></div>`:'';
@@ -223,8 +243,8 @@ function totalXp0(){let t=0;for(const v of Object.values(S.days))Q.forEach(q=>{i
 function totalXp(){let t=0;for(const[d,v]of Object.entries(S.days)){QL(v).forEach(q=>{if((v.r[q.id]||0)>=v.tg[q.id])t+=q.xp});if(isFull(d))t+=30}return t}
 function streak(){let n=0,t=Date.now();if(!isFull(TODAY))t-=864e5;while(isFull(dk(t))){n++;t-=864e5}return n}
 const rank=L=>RANKS.filter(r=>L>=r[0]).pop();
-const target=(q,L)=>q.t==='chk'?1:q.c?Math.min(q.c,q.b+Math.floor((L-1)/3)*q.s):q.b;
-function day(){const L0=lvl(totalXp0()).L;if(S.days[TODAY])Q.forEach(q=>{if(S.days[TODAY].tg[q.id]==null)S.days[TODAY].tg[q.id]=target(q,L0)});if(!S.days[TODAY]){const L=lvl(totalXp()).L,pen=missedYest();const tg={};Q.forEach(q=>{tg[q.id]=target(q,L)+0});S.days[TODAY]={r:{},tg,pen,pain:0,lab:{walk:Math.min(10000,6000+Math.floor((L-1)/3)*500)}};save()}return S.days[TODAY]}
+const target=(q,L)=>q.ses?Math.round(q.sec*(1+Math.min(.5,Math.floor((L-1)/3)*.1))):q.t==='chk'?1:q.c?Math.min(q.c,q.b+Math.floor((L-1)/3)*q.s):q.b;
+function day(){const L0=lvl(totalXp0()).L;if(S.days[TODAY]){const d=S.days[TODAY];Q.forEach(q=>{if(d.tg[q.id]==null||(q.ses&&d.ver!==5)){d.tg[q.id]=target(q,L0);if(q.ses)d.r[q.id]=0}});d.ver=5}if(!S.days[TODAY]){const L=lvl(totalXp()).L,pen=missedYest();const tg={};Q.forEach(q=>{tg[q.id]=target(q,L)+0});S.days[TODAY]={r:{},tg,pen,pain:0,ver:5,lab:{walk:Math.min(10000,6000+Math.floor((L-1)/3)*500)}};save()}return S.days[TODAY]}
 
 /* ---------- ДҮРСЛЭЛ ---------- */
 const unitTxt=(q,v)=>q.t==='hold'?'сек':q.t==='rh'?`удаа × ${q.hold}с`:q.t==='cnt'?'удаа':q.t==='chk'?(q.u?`${v.lab.walk} ${q.u}`:'өдөр'):'удаа';
@@ -241,17 +261,18 @@ function render(){
  pts.textContent='■ бүрэн  ■ хагас  ■ алгассан';
  let c='';for(let i=27;i>=0;i--){const d=dk(Date.now()-i*864e5),x=S.days[d];c+=`<i class="${isFull(d)?'f':x&&Object.keys(x.r).length?'p':d>=S.start&&d<TODAY?'x':''}" title="${d}"></i>`}cal.innerHTML=c;
  qtag.textContent=v.pen?'ӨДРИЙН ДААЛГАВАР + ШИЙТГЭЛ':'ӨДРИЙН ДААЛГАВАР';qwin.classList.toggle('red',v.pen&&!isFull(TODAY));
- qsub.textContent=TODAY+' · ≈15 мин · бүгд ширээний ард · Бүрэн биелүүлбэл +30 EXP';
+ qsub.textContent=TODAY+' · Бүрэн биелүүлбэл +30 EXP';
  pain.innerHTML=[...Array(11).keys()].map(i=>`<button class="${(v.pain||0)===i&&v.painSet?'sel':''}" onclick="setPain(${i})">${i}</button>`).join('');
  painmsg.innerHTML=(v.pain||0)>=6?'<span class="warn">СЭРГЭЭХ ГОРИМ: хүнд дасгалуудыг хаслаа. Зөөлөн сунгалт, алхалт л хий. Бөөрний шинж (халуурах, шээс өөрчлөгдөх) байвал эмчид!</span>':(v.pain||0)>=3?'<span style="color:var(--gold)">Өвдөлтгүй хүрээнд, аажим хий. Өвдөлт ихэсвэл тухайн дасгалыг зогсоо.</span>':'';
- quests.innerHTML=ql.map(q=>{const n=v.r[q.id]||0,t=v.tg[q.id],ok=n>=t;
-  const b=q.t==='rep'?`<button onclick="inc('${q.id}',1)">+1</button><button onclick="inc('${q.id}',5)">+5</button>`:q.t==='rh'?`<button id="b_${q.id}" onclick="auto('${q.id}')">▶ АВТО (${q.hold}с барих)</button><button onclick="inc('${q.id}',1)">+1</button>`:q.t==='hold'?`<button id="b_${q.id}" onclick="auto('${q.id}')">▶ ТАЙМЕР</button>`:q.t==='cnt'?`<button onclick="inc('${q.id}',1)">+1</button>`:'';
-  return `<div class="q ${ok?'done':''}" id="q_${q.id}">${thumb(q)}
+ const sq=ql.filter(q=>q.ses),hb=ql.filter(q=>!q.ses),sd=sq.filter(q=>(v.r[q.id]||0)>=v.tg[q.id]).length,tot=sq.reduce((a,q)=>a+v.tg[q.id],0);
+ const row=q=>{const n=v.r[q.id]||0,t=v.tg[q.id],ok=n>=t;return `<div class="q ${ok?'done':''}">${thumb(q)}
   <div><span class="cat c-${q.cat}">${q.cat}</span><span class="nm" onclick="this.closest('.q').nextElementSibling.classList.toggle('on')">${q.nm} ▾</span>
-   <div class="bar" style="height:5px"><i id="pb_${q.id}" style="width:${Math.min(100,n/t*100)}%"></i></div>
-   <div class="btns">${b}${ok?`<button onclick="reset('${q.id}')">↺</button>`:`<button onclick="inc('${q.id}',${t})">ДУУСГАХ</button>`}</div></div>
-  <div class="cnt" id="c_${q.id}">[ ${q.t==='chk'?(ok?'✔':' '):n+' / '+t} ]<small>${unitTxt(q,v)}</small></div></div>
-  <div class="how">${zoom(q)}<div><p style="margin-top:0">${q.how}</p>${q.bad?`<p class="warn">✗ Алдаа: ${q.bad}</p>`:''}</div></div>`}).join('');
+   <div class="dim mono" style="font-size:12px">${q.ses?t+' сек'+(q.two?' · 2 тал':''):unitTxt(q,v)}</div></div>
+  <div class="cnt">${q.t==='cnt'?`<button onclick="inc('${q.id}',1)">+1</button> ${n}/${t}`:ok?`<button onclick="reset('${q.id}')">✔ ↺</button>`:`<button onclick="inc('${q.id}',${t})">✓</button>`}</div></div>
+  <div class="how">${zoom(q)}<div><p style="margin-top:0">${q.how}</p>${q.bad?`<p class="warn">✗ Алдаа: ${q.bad}</p>`:''}</div></div>`};
+ quests.innerHTML=`<div style="text-align:center;margin:14px 0"><button class="go" onclick="startSes()">${sd===sq.length?'✔ СЕСС ДУУССАН · ДАХИН ХИЙХ':sd?'▶ ҮРГЭЛЖЛҮҮЛЭХ ('+sd+'/'+sq.length+')':'▶ ЭХЛҮҮЛЭХ'}</button>
+  <div class="dim mono" style="font-size:12px;margin-top:6px">${sq.length} дасгал · ≈${Math.round((tot+sq.length*8)/60)} мин · ширээний ард · дасгал бүр өөрөө солигдоно</div></div>`
+  +sq.map(row).join('')+`<div class="hd" style="margin-top:18px"><div class="tag">ЗУРШИЛ</div></div>`+hb.map(row).join('');
  skills.innerHTML=SKILLS.map(s=>`<div class="sk ${S.best>=s[0]?'':'lock'}"><div class="ic">${s[1]}</div><div><b>${s[2]}</b> <span class="dim mono" style="font-size:12px">${S.best>=s[0]?'· ИДЭВХЖСЭН':'· '+s[0]+' өдрийн streak-д нээгдэнэ'}</span><div class="dim" style="font-size:13px">${s[3]}</div></div></div>`).join('');
  mtab.innerHTML=S.meas.length?'<tr><th>Огноо</th><th>Дагз–хана</th><th>Өөрчлөлт</th></tr>'+S.meas.map((m,i)=>`<tr><td>${m.d}</td><td>${m.v} см</td><td>${i?(m.v-S.meas[0].v).toFixed(1)+' см':'эхлэл'}</td></tr>`).join(''):'<tr><td class="dim">Хэмжилт алга. Эхний хэмжилтээ өнөөдөр хий.</td></tr>';
  if(L>S.seenLv){const up=L-S.seenLv;S.seenLv=L;pop('LEVEL UP',`<div class="big">LEVEL ${L}</div><p class="mono">Чөлөөт оноо +${3*up}<br>Цол: ${r[2]} (${r[1]}-RANK)<br>Дасгалын ачаалал маргаашнаас нэмэгдэнэ.</p>`);chime([880,1175,1568])}
@@ -279,6 +300,31 @@ function auto(id){if(RUN){const same=RUN.id===id;stopRun();if(same)return}
 function upd(id){const v=day();const n=v.r[id]||0,t=v.tg[id];document.getElementById('pb_'+id).style.width=Math.min(100,n/t*100)+'%';document.getElementById('c_'+id).firstChild.textContent=`[ ${n} / ${t} ]`;
  const xp=totalXp(),{cur,need}=lvl(xp);document.getElementById('xpb').style.width=cur/need*100+'%'}
 
+/* ---------- 10 МИНУТЫН ХӨТӨЧ ---------- */
+let PL=null,WL=null;
+function startSes(){const v=day(),list=QL(v).filter(q=>q.ses);let i=list.findIndex(q=>(v.r[q.id]||0)<v.tg[q.id]);
+ if(i<0){i=0;list.forEach(q=>v.r[q.id]=0)}
+ PL={list,i,paused:false};prepEx();pl.classList.add('on');PL.iv=setInterval(tickPl,1000);
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>WL=w).catch(()=>{})}catch(e){}}
+function prepEx(){const q=PL.list[PL.i],v=day();PL.phase='prep';PL.left=PL.i===0?5:8;PL.t=v.tg[q.id];
+ pli0.src=`img/${q.img===1?q.id:q.img}_0.jpg`;pli1.src=`img/${q.img===1?q.id:q.img}_1.jpg`;drawPl();chime([520])}
+function tickPl(){if(!PL||PL.paused)return;PL.left--;const q=PL.list[PL.i];
+ if(PL.phase==='go'){const el=PL.t-PL.left;day().r[q.id]=Math.min(PL.t,el);
+  if(q.two&&PL.left===Math.floor(PL.t/2))chime([880,660,880]);
+  if(q.cyc){const c=q.cyc[0]+q.cyc[1],p=el%c;if(p===0)chime([700],.08);if(p===q.cyc[0])chime([500],.08)}
+  else if(PL.left<=3&&PL.left>0)chime([600],.06)}
+ else if(PL.left<=3&&PL.left>0)chime([600],.06);
+ if(PL.left<=0){if(PL.phase==='prep'){PL.phase='go';PL.left=PL.t;chime([880,1175])}else nextEx(true)}
+ drawPl();save()}
+function nextEx(done){const q=PL.list[PL.i];if(done){day().r[q.id]=PL.t;chime([784,1046])}
+ PL.i++;if(PL.i>=PL.list.length){endSes();return}prepEx()}
+function endSes(){if(!PL)return;clearInterval(PL.iv);PL=null;pl.classList.remove('on');try{WL&&WL.release()}catch(e){}save();render()}
+function drawPl(){if(!PL)return;const q=PL.list[PL.i],n=PL.list.length,go=PL.phase==='go',el=PL.t-PL.left;
+ pl.classList.toggle('prep',!go);plstep.textContent=`ДАСГАЛ ${PL.i+1} / ${n}`;plbar.style.width=(PL.i+(go?el/PL.t:0))/n*100+'%';
+ let lab=go?'ХИЙ':'БЭЛТГЭ';if(go&&q.two)lab=PL.left>Math.floor(PL.t/2)?'ХИЙ · 1-Р ТАЛ':'ТАЛ СОЛЬ · 2-Р ТАЛ';
+ if(go&&q.cyc){const c=q.cyc[0]+q.cyc[1],p=el%c;lab=p<q.cyc[0]?`БАРЬ ${q.cyc[0]-p}`:'СУЛЛА'}
+ pllab.textContent=PL.paused?'ЗОГСООСОН':lab;pltime.textContent=PL.left;plnm.textContent=q.nm;plcue.textContent=q.cue;
+ plpause.textContent=PL.paused?'▶ ҮРГЭЛЖЛҮҮЛЭХ':'⏸ ЗОГСООХ';const nx=PL.list[PL.i+1];plnext.textContent=nx?'Дараагийнх: '+nx.nm:'Сүүлийн дасгал'}
 /* ---------- ЦОНХ, ДУУ ---------- */
 const QUEUE=[];let open=false;
 function pop(tag,body,btns,red){QUEUE.push({tag,body,btns,red});if(!open)next()}
@@ -304,7 +350,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
 render();
 (function boot(){const v=day();
  const lines=isFull(TODAY)?`[СИСТЕМ] Тавтай морил, ${S.name}.\n[СИСТЕМ] Өнөөдрийн даалгавар биелсэн.\nМаргааш дахин уулзъя.`
-  :v.pen?`[СИСТЕМ] ${S.name}, өчигдрийн даалгавар биелээгүй.\n[СИСТЕМ] ШИЙТГЭЛИЙН БҮС идэвхжлээ.\n· Нэмэлт даалгавар: сандлаас босох +15\n· Streak тэглэгдлээ`
+  :v.pen?`[СИСТЕМ] ${S.name}, өчигдрийн даалгавар биелээгүй.\n[СИСТЕМ] ШИЙТГЭЛИЙН БҮС идэвхжлээ.\n· Сесст нэмэлт: сандлаас босох +45 сек\n· Streak тэглэгдлээ`
   :`[СИСТЕМ] Тоглогч ${S.name} нэвтэрлээ.\n[СИСТЕМ] Өдрийн даалгавар ирлээ:\n«Бөгтөр засах ба эрүүний шугам: бэлтгэл»\n\nХүлээн авах уу?`;
  pop(v.pen&&!isFull(TODAY)?'АНХААР':'СИСТЕМ','<div class="typ" id="typ"></div>',[[v.pen?'ХҮЛЭЭН ЗӨВШӨӨРӨХ':isFull(TODAY)?'ХААХ':'ХҮЛЭЭН АВАХ',()=>chime([660,990])]],v.pen&&!isFull(TODAY));
  ovbtn.style.visibility='hidden';typewrite(document.getElementById('typ'),lines,()=>ovbtn.style.visibility='visible')})();
